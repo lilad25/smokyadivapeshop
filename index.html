@@ -579,9 +579,70 @@
     .checkout-wrap, .rider-wrap, .about-wrap { padding: 1.2rem 1rem 3rem; }
     .about-grid { grid-template-columns: 1fr; }
   }
+
+  /* AGE VERIFICATION */
+  .age-gate {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem; background: rgba(5,0,3,0.94); backdrop-filter: blur(12px);
+  }
+  .age-gate.hidden { display: none; }
+  .age-card {
+    width: min(460px, 100%); padding: 2rem;
+    background: var(--bg-card); border: 1px solid rgba(224,82,138,0.45);
+    border-radius: 22px; text-align: center;
+    box-shadow: 0 20px 70px rgba(0,0,0,0.55), 0 0 35px rgba(224,82,138,0.18);
+  }
+  .age-card h2 { font-family: var(--font-display); font-size: 2.4rem; letter-spacing: 2px; margin: .5rem 0; }
+  .age-card p { color: var(--text-muted); line-height: 1.6; margin-bottom: 1.25rem; }
+  .age-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .field-error { border-color: #ff5d75 !important; box-shadow: 0 0 0 3px rgba(255,93,117,.12); }
+  .error-message { color: #ff8092; font-size: .75rem; margin-top: .4rem; }
+  .qr-box.functional-qr {
+    width: 94px; height: 94px; display: flex; align-items: center; justify-content: center;
+    padding: 7px; background: #fff; border-radius: 8px;
+  }
+  .qr-box.functional-qr img, .qr-box.functional-qr canvas { max-width: 80px; max-height: 80px; }
+
+  @media (max-width: 720px) {
+    nav { height: auto; min-height: 64px; padding: .7rem 1rem; gap: .65rem; flex-wrap: wrap; }
+    .logo-img { width: 38px; height: 38px; }
+    .logo-text { font-size: 1.55rem; }
+    .logo-tagline, .nav-actions > .btn-primary { display: none; }
+    .nav-links { order: 3; width: 100%; gap: .35rem; overflow-x: auto; padding-top: .55rem; }
+    .nav-links a { flex: 1 0 auto; text-align: center; padding: .55rem; border-radius: 8px; background: rgba(224,82,138,.08); font-size: .74rem; }
+    .hero { min-height: auto; padding: 3.5rem 1.25rem; }
+    .hero h1 { font-size: clamp(3rem, 17vw, 5rem); }
+    .hero p { font-size: 1rem; }
+    .products-grid { grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .product-img { height: 145px; }
+    .product-info { padding: .9rem; }
+    .checkout-steps { overflow-x: auto; }
+    .step { min-width: 100px; padding: 10px 6px; }
+    .receipt-actions, #checkoutStep2 > div:last-child, #checkoutStep3 > div:last-child, #checkoutStep4 > div:last-child { flex-direction: column; }
+    .cart-sidebar { width: 100%; max-width: 100vw; }
+    .age-actions { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .payment-methods { grid-template-columns: 1fr 1fr; }
+    .receipt-qr { grid-template-columns: 1fr; justify-items: center; }
+  }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
 </head>
 <body>
+<div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateTitle">
+  <div class="age-card">
+    <div style="font-size:3rem">🔞</div>
+    <h2 id="ageGateTitle">AGE VERIFICATION</h2>
+    <p>You must be 18 years old or above to enter SMOKYADI and view vaping products.</p>
+    <div class="age-actions">
+      <button class="btn btn-outline" type="button" onclick="denyAge()">I am under 18</button>
+      <button class="btn btn-primary" type="button" onclick="confirmAge()">I am 18 or older</button>
+    </div>
+  </div>
+</div>
 <div class="smoke-bg"></div>
 
 <!-- NAV -->
@@ -698,30 +759,30 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">First Name</label>
-          <input class="form-input" id="fname" placeholder="Juan" type="text">
+          <input class="form-input" id="fname" placeholder="Juan" type="text" required minlength="2" maxlength="50" autocomplete="given-name">
         </div>
         <div class="form-group">
           <label class="form-label">Last Name</label>
-          <input class="form-input" id="lname" placeholder="Dela Cruz" type="text">
+          <input class="form-input" id="lname" placeholder="Dela Cruz" type="text" required minlength="2" maxlength="50" autocomplete="family-name">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Phone Number</label>
-        <input class="form-input" id="phone" placeholder="+63 9XX XXX XXXX" type="tel">
+        <input class="form-input" id="phone" placeholder="+63 9XX XXX XXXX" type="tel" required inputmode="tel" pattern="^(\\+63|0)9\\d{9}$" autocomplete="tel">
       </div>
       <div class="form-group">
         <label class="form-label">Delivery Address</label>
-        <input class="form-input" id="address" placeholder="House No., Street, Barangay, City" type="text">
+        <input class="form-input" id="address" placeholder="House No., Street, Barangay, City" type="text" required minlength="10" maxlength="180" autocomplete="street-address">
       </div>
       <div class="form-group">
         <label class="form-label">Landmark (optional)</label>
-        <input class="form-input" id="landmark" placeholder="Near SM, beside..." type="text">
+        <input class="form-input" id="landmark" placeholder="Near SM, beside..." type="text" maxlength="100">
       </div>
       <div class="form-group">
         <label class="form-label">Special Notes</label>
-        <textarea class="form-textarea" id="notes" placeholder="e.g. Please call when arriving, leave at door, etc."></textarea>
+        <textarea class="form-textarea" id="notes" placeholder="e.g. Please call when arriving, leave at door, etc." maxlength="300"></textarea>
       </div>
-      <button class="btn btn-primary" style="width:100%;padding:14px;margin-top:1rem" onclick="goStep(2)">Continue →</button>
+      <button class="btn btn-primary" style="width:100%;padding:14px;margin-top:1rem" onclick="continueCheckout(2)">Continue →</button>
     </div>
 
     <!-- STEP 2 -->
@@ -804,7 +865,7 @@
 
       <div style="margin-top:2rem;display:flex;gap:12px">
         <button class="btn btn-outline" style="flex:1;padding:14px" onclick="goStep(2)">← Back</button>
-        <button class="btn btn-primary" style="flex:2;padding:14px" onclick="goStep(4)">Review Order →</button>
+        <button class="btn btn-primary" style="flex:2;padding:14px" onclick="continueCheckout(4)">Review Order →</button>
       </div>
     </div>
 
@@ -959,6 +1020,49 @@ let cart = [];
 let selectedDelivery = { name:'Maxim', fee:49 };
 let selectedPayment = 'GCash';
 let currentStep = 1;
+const CART_STORAGE_KEY = 'smokyadi-cart-v1';
+const AGE_STORAGE_KEY = 'smokyadi-age-verified';
+
+function saveCart() {
+  try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (error) { console.warn('Cart could not be saved.', error); }
+}
+
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) {
+      cart = saved
+        .map(savedItem => {
+          const product = products.find(p => p.id === Number(savedItem.id));
+          return product && product.inStock ? { ...product, qty: Math.max(1, Number(savedItem.qty) || 1) } : null;
+        })
+        .filter(Boolean);
+    }
+  } catch (error) {
+    cart = [];
+    localStorage.removeItem(CART_STORAGE_KEY);
+  }
+}
+
+function confirmAge() {
+  localStorage.setItem(AGE_STORAGE_KEY, 'true');
+  document.getElementById('ageGate').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function denyAge() {
+  document.querySelector('.age-card').innerHTML = '<div style="font-size:3rem">🚫</div><h2>ACCESS DENIED</h2><p>You must be 18 or older to access this website.</p>';
+}
+
+function initializeAgeGate() {
+  const verified = localStorage.getItem(AGE_STORAGE_KEY) === 'true';
+  document.getElementById('ageGate').classList.toggle('hidden', verified);
+  document.body.style.overflow = verified ? '' : 'hidden';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[char]));
+}
 let orders = [
   { id:'SMK-20250407-001', customer:'Maria Santos', address:'Brgy. Lahug, Cebu City', phone:'+63 912 345 6789', items:'Vibe Ultimate Pod x2, Dr. Salt Mango Ice x1', total:1297, service:'Maxim', status:'pending', time:'7:05 PM', urgent:true },
   { id:'SMK-20250407-002', customer:'Rodel Fernandez', address:'IT Park, Cebu City', phone:'+63 923 456 7890', items:'Vaporesso XROS Mini x1', total:1299, service:'MoveIt', status:'picked', time:'6:50 PM', urgent:false },
@@ -1017,6 +1121,7 @@ function updateCart() {
   badge.textContent = count;
   document.getElementById('cartTotal').textContent = `₱${total.toLocaleString('en-PH', {minimumFractionDigits:2})}`;
   renderCartItems();
+  saveCart();
 }
 
 function renderCartItems() {
@@ -1064,6 +1169,55 @@ function goCheckout() {
 }
 
 // ===== CHECKOUT =====
+function clearFieldErrors() {
+  document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
+  document.querySelectorAll('.error-message').forEach(el => el.remove());
+}
+
+function showFieldError(field, message) {
+  field.classList.add('field-error');
+  const error = document.createElement('div');
+  error.className = 'error-message';
+  error.textContent = message;
+  field.closest('.form-group').appendChild(error);
+}
+
+function validateCustomerDetails() {
+  clearFieldErrors();
+  const rules = [
+    { id:'fname', test:v => /^[A-Za-zÀ-ÿ .'-]{2,50}$/.test(v), message:'Enter a valid first name.' },
+    { id:'lname', test:v => /^[A-Za-zÀ-ÿ .'-]{2,50}$/.test(v), message:'Enter a valid last name.' },
+    { id:'phone', test:v => /^(\\+63|0)9\\d{9}$/.test(v.replace(/[ -]/g,'')), message:'Use a valid Philippine mobile number (09XXXXXXXXX or +639XXXXXXXXX).' },
+    { id:'address', test:v => v.length >= 10 && v.length <= 180, message:'Enter a complete delivery address (at least 10 characters).' },
+    { id:'landmark', test:v => v.length <= 100, message:'Landmark must be 100 characters or fewer.' },
+    { id:'notes', test:v => v.length <= 300, message:'Special notes must be 300 characters or fewer.' }
+  ];
+  let firstInvalid = null;
+  for (const rule of rules) {
+    const field = document.getElementById(rule.id);
+    const value = field.value.trim();
+    if (!rule.test(value)) {
+      showFieldError(field, rule.message);
+      firstInvalid ||= field;
+    }
+  }
+  if (firstInvalid) {
+    firstInvalid.focus();
+    showToast('Please correct the highlighted checkout fields.');
+    return false;
+  }
+  return true;
+}
+
+function continueCheckout(nextStep) {
+  if (nextStep > 1 && !validateCustomerDetails()) return;
+  if (nextStep === 4 && (!selectedDelivery || !selectedPayment)) {
+    showToast('Please select a delivery service and payment method.');
+    return;
+  }
+  goStep(nextStep);
+}
+
 function goStep(n) {
   currentStep = n;
   for (let i = 1; i <= 4; i++) {
@@ -1118,15 +1272,24 @@ function buildReview() {
   `;
   document.getElementById('reviewInfo').innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;font-size:0.85rem">
-      <div><span style="color:var(--text-muted);font-size:0.75rem">CUSTOMER</span><div style="margin-top:2px;font-weight:600">${document.getElementById('fname').value||'—'} ${document.getElementById('lname').value||''}</div></div>
-      <div><span style="color:var(--text-muted);font-size:0.75rem">PHONE</span><div style="margin-top:2px;font-weight:600">${document.getElementById('phone').value||'—'}</div></div>
-      <div><span style="color:var(--text-muted);font-size:0.75rem">ADDRESS</span><div style="margin-top:2px;font-weight:600">${document.getElementById('address').value||'—'}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">CUSTOMER</span><div style="margin-top:2px;font-weight:600">${escapeHTML(document.getElementById('fname').value.trim()||'—')} ${escapeHTML(document.getElementById('lname').value.trim())}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">PHONE</span><div style="margin-top:2px;font-weight:600">${escapeHTML(document.getElementById('phone').value.trim()||'—')}</div></div>
+      <div><span style="color:var(--text-muted);font-size:0.75rem">ADDRESS</span><div style="margin-top:2px;font-weight:600">${escapeHTML(document.getElementById('address').value.trim()||'—')}</div></div>
       <div><span style="color:var(--text-muted);font-size:0.75rem">PAYMENT</span><div style="margin-top:2px;font-weight:600">${selectedPayment}</div></div>
     </div>
   `;
 }
 
 function placeOrder() {
+  if (!validateCustomerDetails()) {
+    goStep(1);
+    return;
+  }
+  if (cart.length === 0) {
+    showToast('Your cart is empty!');
+    showSection('shop');
+    return;
+  }
   const orderId = 'SMK-' + Date.now().toString().slice(-8);
   const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const total = subtotal + selectedDelivery.fee;
@@ -1179,9 +1342,7 @@ function placeOrder() {
       <div class="receipt-meta"><span>Date & Time</span><span>${dateStr} · ${timeStr}</span></div>
     </div>
     <div class="receipt-qr">
-      <div class="qr-box">
-        ${generateMiniQR()}
-      </div>
+      <div class="qr-box functional-qr" id="orderQRCode" aria-label="QR code for order ${orderId}"></div>
       <div>
         <p style="font-size:0.75rem;color:#555;font-weight:600">ORDER QR CODE</p>
         <p style="font-size:0.85rem;color:#222;margin-top:2px;font-weight:700">${orderId}</p>
@@ -1190,16 +1351,27 @@ function placeOrder() {
     </div>
   `;
 
+  const qrContainer = document.getElementById('orderQRCode');
+  if (window.QRCode) {
+    new QRCode(qrContainer, {
+      text: orderId,
+      width: 80,
+      height: 80,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } else {
+    qrContainer.textContent = orderId;
+    qrContainer.style.color = '#111';
+    qrContainer.style.fontSize = '.65rem';
+  }
+
   // Clear cart
   cart = [];
   updateCart();
   showSection('receipt');
   showToast('🎉 Order placed successfully!', 'success');
-}
-
-function generateMiniQR() {
-  const pattern = [1,0,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,0,1,1,0,1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,1,0,0,1,0,1,1,0,1];
-  return pattern.map(v => `<div class="qr-cell ${v?'':'w'}"></div>`).join('');
 }
 
 function printReceipt() {
@@ -1289,6 +1461,9 @@ function showToast(msg, type='') {
 }
 
 // ===== INIT =====
+initializeAgeGate();
+loadCart();
+updateCart();
 renderProducts();
 </script>
 </body>
